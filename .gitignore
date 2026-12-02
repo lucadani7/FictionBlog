@@ -58,3 +58,9 @@ next-env.d.ts
 .vscode/
 *.swp
 *.swo
+
+# AI agents & local tooling
+.agents/
+.claude/
+.cursor/
+.devin/
