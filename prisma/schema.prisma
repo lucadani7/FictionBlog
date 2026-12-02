@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WorkStatus {
+  IN_PROGRESS
+  COMPLETED
+  HIATUS
+}
+
+enum WorkFormat {
+  NOVEL
+  NOVELLA
+  SHORT_STORY
+  SERIES
+}
+
+model Work {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  title       String
+  author      String
+  lang        String
+  format      WorkFormat @default(NOVEL)
+  status      WorkStatus @default(IN_PROGRESS)
+  series      String?
+  synopsis    String?    @db.Text
+  published   Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  chapters    Chapter[]
+  tags        Tag[]
+
+  @@index([lang, published])
+  @@index([series])
+}
+
+model Chapter {
+  id            String    @id @default(cuid())
+  workId        String
+  work          Work      @relation(fields: [workId], references: [id], onDelete: Cascade)
+
+  slug          String
+  chapterNumber Int
+  chapterTitle  String?
+  sectionNumber String?
+  title         String
+  order         Int
+
+  location      String?
+  storyDate     String?
+  content       String    @db.Text
+  published     Boolean   @default(true)
+  publishedAt   DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([workId, slug])
+  @@unique([workId, order])
+  @@index([workId, published, order])
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  slug  String @unique
+  name  String
+  works Work[]
+}
